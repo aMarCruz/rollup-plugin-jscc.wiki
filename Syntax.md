@@ -51,11 +51,12 @@ Example:
 
 ```js
 //#set __FOO 'foo'
+
 let bar = '$__FOO'.toUpperCase()  // bar = 'FOO'
 let baz = { $__FOO: 'bar' }       // baz = { foo: 'bar' }
 console.log('$__FOO')             // print 'foo'
 console.log(baz['$__FOO'])        // print 'bar'
-console.log(baz.$__FOO)           // ERROR: property-like names are not replaced!
+console.log(baz.$__FOO)           // ERROR: property-like name not replaced
 ```
 
 ## Expressions
@@ -67,17 +68,61 @@ Expressions in jscc are simple JavaScript and has simple rules:
 * Varnames inside quotes or regexes are not evaluated.
 * Expressions are not transpiled.
 
-You don't need prefix the varnames with `this` as jscc does it for you and if a variable is not in `this` but exists in the `global` object (at compile-time), that is used.
+You don't need prefix the varnames with `this` as jscc does it for you and if a variable is not in `this` but exists in the `global` object (at compile-time), the later is used.
 
-Example:
+Examples:
 
 ```js
 //#set __FOO = ('foo' + 'bar').toUpperCase()
 //#set __BAR = __FOO === 'FOOBAR' ? 'Yes' : 'No'
 //#set __BAZ = '__BAR'
 
-console.log('$__BAR')               // print `yes`
-console.log('$__BAZ')               // print `__BAR`
+console.log('$__BAR')             // print `yes`
+console.log('$__BAZ')             // print `__BAR`
+```
+
+Unlike the C preprocessor, jscc has no macro-substitution...
+
+```js
+//#set __FOO = 1
+//#set __BAR = 2
+//#set __BAZ = __FOO + __BAR
+//---> now, __BAZ value is 3
+//#set __FOO = /abc/
+//---> __FOO was redefined, __BAZ remains 3
+
+let foo = $__BAZ                  // foo = 3
+let baz = $__FOO.test('abc')      // baz = /abc/.test('abc')
 ```
 
 Please avoid comments in expressions.
+
+## Hidden blocks
+
+This code is ok to jscc, but will generate issues with linters:
+
+```js
+//#ifdef __MODULES
+export default
+//#else
+module.exports =
+//#endif
+function () {
+  return 'whatever'
+}
+```
+
+jscc has a feature that allows you hide one block:
+
+```js
+/*#ifdef __MODULES
+export default
+//#else */
+module.exports =
+//#endif
+function () {
+  return 'whatever'
+}
+```
+
+Solved.
