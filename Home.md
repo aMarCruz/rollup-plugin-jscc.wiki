@@ -4,11 +4,11 @@
 
 ## Options
 
-A plain JavaScript object, all the properties are optionals...
+A plain JavaScript object with optional properties...
 
 Option | Default | Description
 -------|---------|-------------
-sourceMaps | `true` | pass `false` to ommit sourceMaps if you dont need these.
+sourceMap | `true` | pass `false` to ommit source maps if you dont need these.
 comments | "some" | Comments matching the filter are preserved.
 values | `{}` | The properties are *jscc variables*, where each key is a name.
 
