@@ -1,15 +1,24 @@
-## #set
+## #set `<varname>` [=] `<expression>`
 
-Defines, or redefines, a jscc (compile-time) variable. You can use [expressions](#expressions).
+Defines, or redefines, a jscc (compile-time) variable. You can use raw values or [expressions](#expressions).
 
-## #unset
+If you don't specify a value, the variable is set to the `undefined` value.
+
+## #unset `<varname>`
 
 Undefines a jscc variable.
 
 ## #if `<expression>`
-## #elif `<expression>`
 
 Includes the block that follows if `<expression>` is not *falsy*.
+
+You can nest multiple `#if..` blocks.
+
+## #elif `<expression>`
+
+It will be evaluated if the previous `#if` was falsy.
+
+You can have multiple `#elif` blocks.
 
 ## #else
 
@@ -17,11 +26,13 @@ Includes the block that follows, if the previous `#if/#elif` expressions were fa
 
 ## #endif
 
-Ends an `#if/#elif#else` sequence.
+Closes the `#if...` block.
 
 ## #ifset `<varname>`
 
 Test the existence of a jscc variable, even if its value is `undefined`.
+
+The returned value is a `boolean`, its behavior is the same as `#if/#elif`.
 
 ## #ifnset <varname>
 
@@ -29,7 +40,7 @@ Test the nonexistence of a jscc variable.
 
 ## Variable names
 
-Use `'__'` followed by one or more digits or uppercased letters.
+Use `'__'` followed by one or more digits or *uppercase* letters.
 
 ## Variable substitution
 
