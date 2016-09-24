@@ -10,15 +10,15 @@ Each key is a varname matching the regex `/_[0-9A-Z][_0-9A-Z]*/`, the value can 
 
 ### `keepLines`: `false`
 
-Do not remove lines with directives and excluded blocks from the ouput, only trims its trailing whitespace.
+Do not remove lines with directives and excluded blocks from the output, only trims its trailing spaces.
 
 Use this option with `sourceMap:false` if you are interested only in preserve line count.
 
 ### `prefixes`: `['//', '/*']`
 
-String or array of strings with sequences starting a directive. That is, the characters before the pound sign.
+String or array of strings with sequences that starts a directive. That is, the characters before the pound sign, usually the start of comments.
 
-### `extensions`: `['.js', 'jsx', '.tag']`
+### `extensions`: `['.js', '.jsx', '.tag']`
 
 String or array of strings that defines the extensions of the files to process in the allowed directories.*
 
