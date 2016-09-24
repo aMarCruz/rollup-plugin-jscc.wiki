@@ -165,7 +165,7 @@ function parse () {
 
 ## Hidden Blocks
 
-ES6 imports can't be declared conditionally, but with JSCC is possible!...
+ES6 imports can't be declared conditionally, but with JSCC it is possible!...
 
 ```js
 //#if process.env.BROWSER
@@ -177,7 +177,7 @@ import mylib from 'node-lib';
 mylib.doSomething();
 ```
 
-...Ops! this code generate issues with linters and syntax highlighters, but using *jscc comments* you can rewrite your code like this:
+...Ops! this code generate issues with linters and syntax highlighters, but using JS multiline comments you can rewrite your code like this:
 
 ```js
 /*#if process.env.BROWSER
