@@ -134,13 +134,13 @@ export default {
 };
 ```
 
-That's all, now you make the hard part...
+now you make the hard part...
 
 ```bash
 rollup -c -o dist/parser.js
 ```
 
-...and you have a clean, beautiful and performant code.
+That's all, as a result of your efforts you've won this clean, beautiful and performant code:
 
 ```js
 /*
