@@ -124,7 +124,7 @@ function parse () {
 import jscc from 'rollup-plugin-jscc';
 import types from 'src/_types';
 
-const version = require('./package.json').version
+const version = '1.0'
 
 export default {
   entry: 'src/parser.js',
