@@ -78,7 +78,7 @@ let s = 'foo'
 
 ## Performance gains
 
-Now, assume you have a global file `src/_types.js`:
+Assume you have a global file `src/_types.js`:
 
 ```js
 // src/_types.js
@@ -98,7 +98,7 @@ export default {
   File: $_FILE
   Date: $_DATE
 */
-//#if !_TAG
+//#if !_T
 // fallback to import _types.js
 import $_T from './_types';
 //#endif
@@ -140,7 +140,7 @@ then you make the hard part...
 rollup -c -o dist/parser.js
 ```
 
-now, as a result of your efforts you've won this clean, beautiful and performant code:
+Now, as a result of your efforts you've won this clean, beautiful and performant code:
 
 ```js
 /*
