@@ -89,10 +89,9 @@ export default {
 };
 ```
 
-...this fragment in your yat-amazing-parser:
+...this fragment is in your yat-amazing-parser:
 
 ```js
-//#set _VERSION = require('../package.json').version
 //#set _DATE = new Date().toISOString().slice(0, 10)
 /*
   yat-amazing-parser v$_VERSION
@@ -118,28 +117,30 @@ function parse () {
 }
 ```
 
-...and this rollup config:
+...and this is your rollup config:
 
 ```js
 // rollup.config.js
 import jscc from 'rollup-plugin-jscc';
 import types from 'src/_types';
 
+const version = require('./package.json').version
+
 export default {
   entry: 'src/parser.js',
   plugins: [
-    jscc({ values: { _T: types } })
+    jscc({ values: { _VERSION: version, _T: types } })
   ]
 };
 ```
 
-That's all, now the hard part...
+That's all, now you make the hard part...
 
 ```bash
 rollup -c -o dist/parser.js
 ```
 
-Result:
+...and you have a clean, beautiful and performant code.
 
 ```js
 /*
@@ -161,7 +162,6 @@ function parse () {
   }
 }
 ```
-
 
 ## Hidden Blocks
 
