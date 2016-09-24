@@ -1,108 +1,155 @@
-## #set `<varname>` [=] `<expression>`
+## Basic Syntax
 
-Defines, or redefines, a jscc (compile-time) variable. You can use raw values or [expressions](#expressions).
+```
+[whitespace]<comment-start>#<keyword>[<whitespace>[<expresion>]][//[jscc-comment]]
+```
 
-If you don't specify a value, the variable is set to the `undefined` value.
+`[whitespace]` - Only tabs and spaces are allowed before the start of the directive.
 
-## #unset `<varname>`
+`<comment-start>` - By default `'//'` or `'/*'`. **Warning:** Only the start is significant (see [Multiline Comments](#multiline-comments)).
 
-Undefines a jscc variable.
+`//#<keyword>` - jscc [keyword](Keywords), with no spaces between the pound sign and `comment-start`.
 
-## #if `<expression>`
+`<whitespace>` - Only required if the line has any text following the keyword.
 
-Includes the block that follows if `<expression>` is not *falsy*.
+`<expression>` - Ignored for `else` and `endif`, required for others keywords.
 
-You can nest multiple `#if..` blocks.
+`[//[comment]]` - The `'//'` starts a comment, anything from there is discarded.
 
-## #elif `<expression>`
+Directives must start in its own line and cannot spawn multiple lines, the end of line signals the end of the directive.
 
-It will be evaluated if the previous `#if` was falsy.
+The sequence of characters starting jss directives can be [configured](Home#prefixes).
 
-You can have multiple `#elif` blocks.
+### Example
 
-## #else
+Mustly, you will use simple constructions like this:
 
-Includes the block that follows, if the previous `#if/#elif` expressions were falsy.
+```js
+//#set _DEBUG = 1           // this is a comment
 
-## #endif
+/*#if _DEBUG                // closing multiline comment */
+    //#if process.env.devmode === 'production'
+    //#set _DEBUG 0         // the `=` is optional
+    //#else                 <- anything after `else` or `endif` will be ignored
+/* eslint-disable no-console */
+console.log('Debug mode on.')
+    //#endif
+//#endif _DEBUG             // here, _DEBUG is ignored as well
+```
 
-Closes the `#if...` block.
 
-## #ifset `<varname>`
+## Starting a directive
 
-Test the existence of a jscc variable, even if its value is `undefined`.
+You open a jscc directive with a (configurable) sequence of characters after the first optional spaces and before the pound sign (`#`) of the directive.
+It sequence defaults to `['//', '/*']`, that works fine with highlighters of JavaScript-like code (including C#), but you can use this in any source.
 
-The returned value is a `boolean`, its behavior is the same as `#if/#elif`.
+The directive ends at the end of the line (Unix, Mac, or Windows).
 
-## #ifnset <varname>
+Once evaluated, the line containing the directive is removed.
 
-Test the nonexistence of a jscc variable.
+
+## Multiline comments
+
+You can use multiline comments, but jscc don't know about that, so it is necessary to set the closing sequence in a jscc comment like this (for JS):
+
+```js
+/*#if _FOO //*/
+```
+
+This is too verbose, I know (and do not recommended it), but avoids having complex rules and parsers in jscc. Also, allows do some tricks like [hide blocks](#hidden-blocks).
+
 
 ## Variable names
 
-Use `'__'` followed by one or more digits or *uppercase* letters.
+Use `'_'` followed by one digit or uppercase letter, followed by zero or more underscores, digits or *uppercase* letters.
+
+Good: `'_DEBUG'`, `'_1'`, `'_TOP_A'`
+
+Bad: `'__DEBUG'`, `'_$1'`, `'TOP_A'`
+
 
 ## Variable substitution
 
-Prefix the name of the variable to be replaced with `'$'`.
-Inexistent variables are not replaced, nor property identifiers.
+Prefix the varname to be replaced with `'$'`.
 
-Example:
+Think about `'$'` as a required "paste" token which allows you join jscc values in your code:
 
 ```js
-//#set __FOO 'foo'
-
-let bar = '$__FOO'.toUpperCase()  // bar = 'FOO'
-let baz = { $__FOO: 'bar' }       // baz = { foo: 'bar' }
-console.log('$__FOO')             // print 'foo'
-console.log(baz['$__FOO'])        // print 'bar'
-console.log(baz.$__FOO)           // ERROR: property-like name not replaced
+//#set _BAR = 'bar'
+//#set _BAZ = 'baz'
+let s = 'foo$_BAR$_BAZ';  // s = 'foobarbaz'
 ```
+
+To the right, the implicit delimiter is any character except underscore, digits, and letters (i.e. `\w`):
+
+The replacement skips non-existent varnames and property identifiers, so this does not works:
+
+```js
+// not replaced, 'b' is not a delimiter and jscc see `$_BARbaz` here
+let s = 'foo$_BARbaz'
+```
+
+
+### Objects
+
+Objects are handled in a special way. If you follow the object's name with an existing property, this is replaced with the property value.
+If you omit the property, or not exists, the ouput is the same from `JSON.stringify`:
+
+```js
+//#set _OBJ = { tag: 1 }
+let s = _OBJ.tag                // s = 1
+let o = _OBJ                    // o = {"tag":1}
+let x = _OBJ.foo                // x = {"tag":1}.foo
+```
+
+Only root properties (first level) are recognized, and their names cannot contains any `'$'`.
+
+Other object, including arrays, are replaced with the `JSON.stringify` result.
+
 
 ## Expressions
 
 Expressions in jscc are simple JavaScript and has simple rules:
 
-* Expressions are evaluated in the context of the jscc variables.
-* Non-defined variables are replaced with `undefined`.
-* Varnames inside quotes or regexes are not evaluated.
-* Expressions are not transpiled.
+- Expressions are evaluated in the context of the jscc variables (shallow copy of `options.values`)
+- Non-defined varnames are replaced with the `undefined` value
+- Varnames inside quotes or regexes are not evaluated
+- Expressions are not transpiled, use the native JS supported by your environment.
 
 You don't need prefix the varnames with `this` as jscc does it for you and if a variable is not in `this` but exists in the `global` object (at compile-time), the later is used.
 
 Examples:
 
 ```js
-//#set __FOO = ('foo' + 'bar').toUpperCase()
-//#set __BAR = __FOO === 'FOOBAR' ? 'Yes' : 'No'
-//#set __BAZ = '__BAR'
+//#set _FOO = ('foo' + 'bar').toUpperCase()
+//#set _BAR = _FOO === 'FOOBAR' ? 'Yes' : 'No'
+//#set _BAZ = '_BAR'
 
-console.log('$__BAR')             // print `yes`
-console.log('$__BAZ')             // print `__BAR`
+console.log('$_BAR')             // print `yes`
+console.log('$_BAZ')             // print `_BAR`
 ```
 
-Unlike the C preprocessor, jscc has no macro-substitution...
+Unlike the C preprocessor, jscc variables are fully dynamics:
 
 ```js
-//#set __FOO = 1
-//#set __BAR = 2
-//#set __BAZ = __FOO + __BAR
-//---> now, __BAZ value is 3
-//#set __FOO = /abc/
-//---> __FOO was redefined, __BAZ remains 3
+//#set _FOO = 1
+//#set _BAR = 2
+//#set _BAZ = _FOO + _BAR
+//---> now, _BAZ value is 3
+//#set _FOO = /abc/
+//---> _FOO was redefined, _BAZ remains 3
 
-let foo = $__BAZ                  // foo = 3
-let baz = $__FOO.test('abc')      // baz = /abc/.test('abc')
+let foo = $_BAZ                  // foo = 3
+let baz = $_FOO.test('abc')      // baz = /abc/.test('abc')
 ```
 
-Please avoid comments in expressions.
 
 ## Hidden blocks
 
 This code is ok to jscc, but will generate issues with linters:
 
 ```js
-//#ifdef __MODULES
+//#ifdef _MODULES
 export default
 //#else
 module.exports =
@@ -115,9 +162,9 @@ function () {
 jscc has a feature that allows you hide one block:
 
 ```js
-/*#ifdef __MODULES
+/*#ifdef _MODULES
 export default
-//#else */
+//#else // */
 module.exports =
 //#endif
 function () {
@@ -126,3 +173,13 @@ function () {
 ```
 
 Solved.
+
+**How works?**
+
+The above code works because the predefined opening sequences of directives is `//` and `/*`, but the only closing sequences is another `//` or the end of line.
+So, from the jscc perpective, the first `/*` becomes the same as `//` and the directive ends with the second `//`, the staring of the jscc own comment.
+
+From there, all works as expected, if `_MODULES` is to trueish, the line with `export default` is included, if not, `module.exports =` is.
+The `*/` closing the multiline comment is not seen by jscc.
+
+\* _The space inside `"// */"` is for the preview of my editor ([VS Code](https://code.visualstudio.com/)), jscc does not require it._

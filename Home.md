@@ -1,41 +1,41 @@
-# rollup-plugin-jscc wiki
-
-(Documentation is in TODO)
-
 ## Options
 
-A plain JavaScript object with optional properties...
+The default value follows the name
 
-Option | Default | Description
--------|---------|-------------
-sourceMap | `true` | pass `false` to ommit source maps if you dont need these.
-comments | "some" | Comments matching the filter are preserved.
-values | `{}` | The properties are *jscc variables*, where each key is a name.
+### `values`: `{}`
 
-### The `comments` option
+This is a plain JavaScript object defining the variables used by jscc during the preprocessing.
 
-This option can be a boolean, string, regex, or an array of string and/or regexes:
+Each key is a varname matching the regex `/_[0-9A-Z][_0-9A-Z]*/`, the value can have any type.
 
-Value | Do...
-------|------
-`true` or `"all"` | Preserve all comments.
-`false` or `"none"` | Remove all comments.
-Regex | Use this for filtering the comments to remove (non matching ones).
-String | The name of one of the predefined filters.
-Array | of regexes or predefined filters names.
+### `keepLines`: `false`
 
-### Predefined Filters
+Do not remove lines with directives and excluded blocks from the ouput, only trims its trailing whitespace.
 
-Name    | Regex | Site/Description
---------|-------|-----------------
-license | `/^@license\b/` | Preserve comments with `"@license"` inside.
-some    | `/(?:@license|@preserve|@cc_on)\b/` | Like the [uglify](https://github.com/mishoo/UglifyJS2) default
-jsdoc   | `/^\/\*\*[^@]*@[A-Za-z]/` | [JSDoc](http://usejsdoc.org/)
-jslint  | `/^\/[*\/](?:jslint|global|property)\b/` | [JSLint](http://www.jslint.com/help.html)
-jshint  | `/^\/[*\/]\s*(?:jshint|globals|exported)\s/` | [JSHint](http://jshint.com/docs/#inline-configuration)
-eslint  | `/^\/[*\/]\s*(?:eslint(?:\s|-[ed])|global\s)/` | [ESLint](http://eslint.org/docs/user-guide/configuring)
-jscs    | `/^\/[*\/]\s*jscs:[ed]/` | [jscs](http://jscs.info/overview)
-istanbul | `/^\/[*\/]\s*istanbul\s/` | [istanbul](https://gotwarlost.github.io/istanbul/)
-srcmaps | `/\/\/#\ssource(Mapping)URL=/` | [Source Maps](http://www.html5rocks.com/en/tutorials/developertools/sourcemaps/) in HTML 5 Rocks!
-html    | `/<!--(?!>)[\S\s]*?-->/g` | HTML comments (multiline)
+Use this option with `sourceMap:false` if you are interested only in preserve line count.
 
+### `prefixes`: `['//', '/*']`
+
+String or array of strings with sequences starting a directive. That is, the characters before the pound sign.
+
+### `extensions`: `['.js', 'jsx', '.tag']`
+
+String or array of strings that defines the extensions of the files to process in the allowed directories.*
+
+Each value is compared against the node's [`extname`](https://nodejs.org/api/path.html#path_path_extname_path) result, so use `'.'` to include files without extension.
+
+To include all the files, use the string `'*'` (don't use an array or the string `'.*'`).
+
+### `include`: `''`
+
+Minimatch pattern or array of minimatch patterns. If omitted or empty, all the files will be included.
+
+### `exclude`: `''`
+
+Minimatch pattern or array of minimatch patterns of files to exclude from the preprocessing.
+
+## More about...
+
+- [Basic Syntax](Syntax)
+- [Keywords](Keywords)
+- [Examples & Tricks](Examples)
