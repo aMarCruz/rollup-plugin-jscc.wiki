@@ -1,16 +1,16 @@
 ## Basic Syntax
 
 ```
-[spaces]<prefixes>#<keyword>[<space>[<expresion>]][//[jscc-comment]]
+[blanks]<prefixes>#<keyword>[<space>[<expresion>]][//[jscc-comment]]
 ```
 
-`[whitespace]` - Only tabs and spaces are allowed before the start of the directive.
+`[blanks]` - Only spaces, tabs, and form-feeds are allowed before the start of the directive.
 
 `<prefixes>` - Usually a comment, by default `'//'` or `'/*'`. **Warning:** jscc don't know about [Multiline Comments](#multiline-comments).
 
 `//#<keyword>` - jscc [keyword](Keywords), with no spaces between the pound sign and `comment-start`.
 
-`<space>` - Only required if the line has any text following the keyword.
+`<space>` - Space or tab. Only required if the line has any text following the keyword.
 
 `<expression>` - Ignored for `else` and `endif`, required for others keywords.
 
@@ -18,16 +18,14 @@
 
 Directives must start in its own line and cannot spawn multiple lines, the end of line signals the end of the directive.
 
-The sequence of characters starting jss directives can be [configured](Home#prefixes).
+The sequence of characters starting jscc directives can be [configured](Home#prefixes).
 
 ### Example
-
-Mustly, you will use simple constructions like this:
 
 ```js
 //#set _DEBUG = 1           // this is a comment
 
-/*#if _DEBUG                // closing multiline comment */
+/*#if _DEBUG                // note this syntax for multiline comments */
     //#if process.env.devmode === 'production'
     //#set _DEBUG 0         // the `=` is optional
     //#else                 <- anything after `else` or `endif` will be ignored
@@ -36,7 +34,6 @@ console.log('Debug mode on.')
     //#endif
 //#endif _DEBUG             // here, _DEBUG is ignored as well
 ```
-
 
 ## Starting a directive
 
