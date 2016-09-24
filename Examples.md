@@ -213,7 +213,9 @@ This is a nice trick:
 function debugout (s) {
   console.log('DEBUG: %s', s);
 }
-//#else */
+//#elif 0 // */
+/* global $_DEBUGOUT */
+//#else
 //#set _DEBUGOUT '//'
 //#endif
 
