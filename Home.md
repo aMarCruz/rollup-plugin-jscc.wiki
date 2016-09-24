@@ -10,7 +10,7 @@ Each key is a varname matching the regex `/_[0-9A-Z][_0-9A-Z]*/`, the value can 
 
 ### `keepLines`: `false`
 
-Do not remove lines with directives and excluded blocks from the output, instead replace them with line-endings.
+Do not remove lines with directives and excluded blocks from the output, instead replace them with empty lines.
 
 Use this option with `sourceMap:false` if you are interested only in preserve line count.
 
