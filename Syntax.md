@@ -1,20 +1,20 @@
 ## Basic Syntax
 
 ```
-[whitespace]<comment-start>#<keyword>[<whitespace>[<expresion>]][//[jscc-comment]]
+[spaces]<prefixes>#<keyword>[<space>[<expresion>]][//[jscc-comment]]
 ```
 
 `[whitespace]` - Only tabs and spaces are allowed before the start of the directive.
 
-`<comment-start>` - By default `'//'` or `'/*'`. **Warning:** Only the start is significant (see [Multiline Comments](#multiline-comments)).
+`<prefixes>` - Usually a comment, by default `'//'` or `'/*'`. **Warning:** jscc don't know about [Multiline Comments](#multiline-comments).
 
 `//#<keyword>` - jscc [keyword](Keywords), with no spaces between the pound sign and `comment-start`.
 
-`<whitespace>` - Only required if the line has any text following the keyword.
+`<space>` - Only required if the line has any text following the keyword.
 
 `<expression>` - Ignored for `else` and `endif`, required for others keywords.
 
-`[//[comment]]` - The `'//'` starts a comment, anything from there is discarded.
+`[//[comment]]` - The `'//'` starts a jscc comment, anything from there is discarded.
 
 Directives must start in its own line and cannot spawn multiple lines, the end of line signals the end of the directive.
 
