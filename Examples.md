@@ -1,19 +1,19 @@
 ## Basic usage
 
 ```js
-//#set _VAR2 = 1
+//#set _VAR2 1
 
 //#if _VAR1
 console.log('var1')
 //#elif _VAR2
 console.log('var2')
 //#else
-  //#error VAR1 and VAR2 missing.
+  //#error Please set _VAR1 or _VAR2
 //#endif
 ```
 
 
-## Simple Replacement
+## Simple replacement
 
 ```js
 //#set _FOO 'foo'
@@ -124,12 +124,10 @@ function parse () {
 import jscc from 'rollup-plugin-jscc';
 import types from 'src/_types';
 
-const version = '1.0'
-
 export default {
   entry: 'src/parser.js',
   plugins: [
-    jscc({ values: { _VERSION: version, _T: types } })
+    jscc({ values: { _T: types } })
   ]
 };
 ```
@@ -163,9 +161,11 @@ function parse () {
 }
 ```
 
+\* `_VERSION` is a [predefined varname](Syntax#predefined-varnames), new in jscc v0.2.1
+
 ## Hidden Blocks
 
-ES6 imports can't be declared conditionally, but with JSCC it is possible!...
+ES6 imports can't be declared conditionally, but with JSCC it is possible!
 
 ```js
 //#if process.env.BROWSER
@@ -197,9 +197,9 @@ import mylib from 'browser-lib';
 mylib.doSomething();
 ```
 
-If "BROWSER" is defined in the node.js environment... oh yes, `process.env` is accesible to the expression.
+...if "BROWSER" is defined in the node.js environment... oh yes, `process.env` is accesible to the expression.
 
-BTW note: the line `//#else */` don't requires the `//` before `*/` because any text after `else` and `endif` is discarded.
+BTW note: the line `'//#else */'` don't requires other `'//'` before `'*/'` because any text after `#else` and `#endif` is discarded.
 
 ## Hidding Debug Output
 
@@ -227,3 +227,5 @@ Result:
 ```js
 //('Ops!');
 ```
+
+:)

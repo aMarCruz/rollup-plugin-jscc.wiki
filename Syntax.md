@@ -14,25 +14,25 @@
 
 `<expression>` - Ignored for `else` and `endif`, required for others keywords.
 
-`[//[comment]]` - The `'//'` starts a jscc comment, anything from there is discarded.
+`[//[comment]]` - The `'//'` starts a *jscc comment*, anything from there is discarded.
 
 Directives must start in its own line and cannot spawn multiple lines, the end of line signals the end of the directive.
 
-The sequence of characters starting jscc directives can be [configured](Home#prefixes).
+The sequence of characters starting jscc directives can be [configured](Options#prefixes).
 
 ### Example
 
 ```js
-//#set _DEBUG = 1           // this is a comment
+//#set _DEBUG = 1           // this is a jscc comment
 
-/*#if _DEBUG                // note this syntax for multiline comments */
+/*#if _DEBUG                // closing this multiline comment */
     //#if process.env.devmode === 'production'
     //#set _DEBUG 0         // the `=` is optional
-    //#else                 <- anything after `else` or `endif` will be ignored
+    //#else                 anything after `#else` or `#endif` is ignored
 /* eslint-disable no-console */
 console.log('Debug mode on.')
     //#endif
-//#endif _DEBUG             // here, _DEBUG is ignored as well
+//#endif _DEBUG             '_DEBUG' is ignored
 ```
 
 ## Starting a directive
@@ -65,6 +65,24 @@ Good: `'_DEBUG'`, `'_1'`, `'_TOP_A'`
 Bad: `'__DEBUG'`, `'_$1'`, `'TOP_A'`
 
 
+### Predefined varnames
+
+There's two predefined varnames that you can use like any other:
+
+#### `_FILE`
+
+This is the filename of the file being processed, relative to the current working directory, with path separators normalized to `'/'`.
+
+Its value is readonly.
+
+#### `_VERSION`
+
+You can set the value of this varname through the `option.values` passed to the plugin.
+If not, this holds the value of `version` in the `package.json` file found in the current working directory or some level up, read once during plugin initialization.
+
+Its value is not readonly, but is resetted in each file change.
+
+
 ## Variable substitution
 
 Prefix the varname to be replaced with `'$'`.
@@ -86,7 +104,6 @@ The replacement skips non-existent varnames and property identifiers, so this do
 let s = 'foo$_BARbaz'
 ```
 
-
 ### Objects
 
 Objects are handled in a special way. If you follow the object's name with an existing property, this is replaced with the property value.
@@ -99,9 +116,9 @@ let o = _OBJ                    // o = {"tag":1}
 let x = _OBJ.foo                // x = {"tag":1}.foo
 ```
 
-Only root properties (first level) are recognized, and their names cannot contains any `'$'`.
+Only root (first level) properties are recognized and their names cannot contains the character `'$'`.
 
-Other object, including arrays, are replaced with the `JSON.stringify` result.
+Other object, including arrays, are replaced with their `JSON.stringify` result.
 
 
 ## Expressions

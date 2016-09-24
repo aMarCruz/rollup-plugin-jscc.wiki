@@ -1,5 +1,3 @@
-## Options
-
 The default value follows the name
 
 ### `values`: `{}`
@@ -7,6 +5,8 @@ The default value follows the name
 This is a plain JavaScript object defining the variables used by jscc during the preprocessing.
 
 Each key is a varname matching the regex `/_[0-9A-Z][_0-9A-Z]*/`, the value can have any type.
+
+There's two [predefined varnames](Syntax#predefined-varnames): `_FILE` and `_VERSION`.
 
 ### `keepLines`: `false`
 
