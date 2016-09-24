@@ -182,7 +182,7 @@ mylib.doSomething();
 ```js
 /*#if process.env.BROWSER
 import mylib from 'browser-lib';
-//#else // */
+//#else */
 import mylib from 'node-lib';
 //#endif
 
@@ -197,8 +197,9 @@ import mylib from 'browser-lib';
 mylib.doSomething();
 ```
 
-If "BROWSER" is defined in the node.js environment... and yes, `process.env` is accesible to the expression.
+If "BROWSER" is defined in the node.js environment... oh yes, `process.env` is accesible to the expression.
 
+BTW note: the line `//#else */` don't requires the `//` before `*/` because any text after `else` and `endif` is discarded.
 
 ## Hidding Debug Output
 
@@ -212,9 +213,9 @@ This is a nice trick:
 function debugout (s) {
   console.log('DEBUG: %s', s);
 }
-//#else
+//#else */
 //#set _DEBUGOUT '//'
-//#endif // */
+//#endif
 
 $_DEBUGOUT('Ops!');
 ```
